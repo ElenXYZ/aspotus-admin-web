@@ -10,7 +10,7 @@ const navItems = [
   { to: '/categories', label: 'Categories' },
   { to: '/manufacturers', label: 'Manufacturers' },
   { to: '/parts', label: 'Parts' },
-  { to: '/users', label: 'Users' },
+  { to: '/users', label: 'Пользователи' },
 ]
 
 export default function Layout() {

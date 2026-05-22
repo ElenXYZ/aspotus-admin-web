@@ -1,6 +1,14 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import './Login.css'
+import {
+  Box,
+  TextField,
+  Button,
+  Typography,
+  Alert,
+  Paper,
+} from '@mui/material'
+import logo from '../assets/logo.png'
 
 export default function Login() {
   const navigate = useNavigate()
@@ -39,42 +47,83 @@ export default function Login() {
   }
 
   return (
-    <div className="login-page">
-      <form className="login-card" onSubmit={handleSubmit}>
-        <h1 className="login-title">Aspotus Admin</h1>
-        <p className="login-subtitle">Войдите в панель управления</p>
+    <Box
+      sx={{
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        justifyContent: 'center',
+        minHeight: '100vh',
+        bgcolor: 'background.default',
+        p: 2,
+      }}
+    >
+      <Box
+        component="img"
+        src={logo}
+        alt="Aspotus"
+        sx={{ width: '100%', maxWidth: 400, mb: 3 }}
+      />
 
-        {error && <div className="login-error">{error}</div>}
+      <Paper
+        component="form"
+        onSubmit={handleSubmit}
+        sx={{ width: '100%', maxWidth: 400, p: 4 }}
+        elevation={1}
+      >
+        <Typography variant="h5" fontWeight={700} textAlign="center" gutterBottom>
+          Aspotus Admin
+        </Typography>
+        <Typography
+          variant="body2"
+          color="text.secondary"
+          textAlign="center"
+          sx={{ mb: 3 }}
+        >
+          Войдите в панель управления
+        </Typography>
 
-        <label className="login-label">
-          Логин
-          <input
-            className="login-input"
-            type="text"
-            value={login}
-            onChange={(e) => setLogin(e.target.value)}
-            placeholder="yourlogin"
-            required
-            autoFocus
-          />
-        </label>
+        {error && (
+          <Alert severity="error" sx={{ mb: 2, fontSize: 13 }}>
+            {error}
+          </Alert>
+        )}
 
-        <label className="login-label">
-          Пароль
-          <input
-            className="login-input"
-            type="password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            placeholder="••••••••"
-            required
-          />
-        </label>
+        <TextField
+          label="Логин"
+          type="text"
+          value={login}
+          onChange={(e) => setLogin(e.target.value)}
+          placeholder="yourlogin"
+          required
+          autoFocus
+          fullWidth
+          size="small"
+          sx={{ mb: 2 }}
+        />
 
-        <button className="login-btn" type="submit" disabled={loading}>
+        <TextField
+          label="Пароль"
+          type="password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          placeholder="••••••••"
+          required
+          fullWidth
+          size="small"
+          sx={{ mb: 3 }}
+        />
+
+        <Button
+          type="submit"
+          variant="contained"
+          fullWidth
+          disabled={loading}
+          size="medium"
+        >
           {loading ? 'Вход…' : 'Войти'}
-        </button>
-      </form>
-    </div>
+        </Button>
+      </Paper>
+    </Box>
   )
 }
