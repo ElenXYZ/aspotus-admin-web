@@ -111,6 +111,7 @@ export default function Login() {
           required
           fullWidth
           size="small"
+          inputProps={{ autoComplete: 'new-password' }}
           sx={{ mb: 3 }}
         />
 

@@ -9,6 +9,14 @@ export default defineConfig({
         target: 'http://localhost:5230',
         changeOrigin: true,
       },
+      '/catalog': {
+        target: 'http://localhost:5230',
+        changeOrigin: true,
+      },
+      '/orders': {
+        target: 'http://localhost:5230',
+        changeOrigin: true,
+      },
     },
   },
 })

@@ -29,6 +29,25 @@ import { Edit as EditIcon, Delete as DeleteIcon, Add as AddIcon } from '@mui/ico
 
 const roles = ['Customer', 'ContentModerator', 'Operator', 'Admin']
 
+function formatPhone(value) {
+  const digits = value.replace(/\D/g, '').replace(/^7/, '').slice(0, 10)
+  if (!digits) return ''
+  const p1 = digits.slice(0, 3)
+  const p2 = digits.slice(3, 6)
+  const p3 = digits.slice(6, 10)
+  let result = '+7'
+  if (p1) result += ` ${p1}`
+  if (p2) result += ` ${p2}`
+  if (p3) result += ` ${p3}`
+  return result
+}
+
+function isValidPhone(value) {
+  if (!value) return true
+  const digits = value.replace(/\D/g, '').replace(/^7/, '')
+  return digits.length === 10
+}
+
 export default function Users() {
   const [users, setUsers] = useState([])
   const [loading, setLoading] = useState(true)
@@ -40,9 +59,11 @@ export default function Users() {
   const [editDialog, setEditDialog] = useState(false)
   const [deleteDialog, setDeleteDialog] = useState(false)
   const [selectedUser, setSelectedUser] = useState(null)
-  const [formData, setFormData] = useState({ email: '', login: '', fullName: '', phoneNumber: '', roleName: '' })
+  const [formData, setFormData] = useState({ email: '', login: '', password: '', fullName: '', phoneNumber: '', roleName: '' })
+  const [phoneError, setPhoneError] = useState(false)
 
   const [snackbar, setSnackbar] = useState({ open: false, message: '', severity: 'success' })
+  const [showPassword, setShowPassword] = useState(false)
 
   const [refreshKey, setRefreshKey] = useState(0)
 
@@ -73,7 +94,9 @@ export default function Users() {
 
   const openCreate = () => {
     setSelectedUser(null)
-    setFormData({ email: '', login: '', fullName: '', phoneNumber: '', roleName: 'Customer' })
+    setFormData({ email: '', login: '', password: '', fullName: '', phoneNumber: '', roleName: 'Customer' })
+    setPhoneError(false)
+    setShowPassword(false)
     setEditDialog(true)
   }
 
@@ -82,13 +105,20 @@ export default function Users() {
     setFormData({
       email: user.email,
       fullName: user.fullName,
-      phoneNumber: user.phoneNumber || '',
+      phoneNumber: formatPhone(user.phoneNumber || ''),
       roleName: user.roles[0] || 'Customer',
     })
+    setPhoneError(false)
     setEditDialog(true)
   }
 
   const handleSave = async () => {
+    if (!isValidPhone(formData.phoneNumber)) {
+      setPhoneError(true)
+      return
+    }
+    setPhoneError(false)
+
     try {
       const url = selectedUser
         ? `/api/users/${selectedUser.id}`
@@ -100,8 +130,11 @@ export default function Users() {
         : {
             ...formData,
             login: formData.email.split('@')[0],
-            password: 'User123!',
           }
+
+      if (!selectedUser && (!formData.password || formData.password.length < 6)) {
+        throw new Error('Пароль должен содержать минимум 6 символов')
+      }
 
       const res = await fetch(url, { method, headers, body: JSON.stringify(body) })
       if (!res.ok) {
@@ -258,6 +291,32 @@ export default function Users() {
               />
             )}
 
+            {!selectedUser && (
+              <TextField
+                label="Пароль"
+                type={showPassword ? 'text' : 'password'}
+                value={formData.password}
+                onChange={(e) => setFormData({ ...formData, password: e.target.value })}
+                required
+                fullWidth
+                sx={{ mb: 3 }}
+                helperText="Минимум 6 символов"
+              />
+            )}
+
+            {!selectedUser && (
+              <Box sx={{ mb: 3 }}>
+                <label>
+                  <input
+                    type="checkbox"
+                    checked={showPassword}
+                    onChange={(e) => setShowPassword(e.target.checked)}
+                  />{' '}
+                  Показать пароль
+                </label>
+              </Box>
+            )}
+
             <TextField
               label="ФИО"
               value={formData.fullName}
@@ -270,7 +329,12 @@ export default function Users() {
             <TextField
               label="Телефон"
               value={formData.phoneNumber}
-              onChange={(e) => setFormData({ ...formData, phoneNumber: e.target.value })}
+              error={phoneError}
+              helperText={phoneError ? 'Формат: +7 999 999 9999 (10 цифр)' : 'Формат +7 999 999 9999'}
+              onChange={(e) => {
+                setPhoneError(false)
+                setFormData({ ...formData, phoneNumber: formatPhone(e.target.value) })
+              }}
               fullWidth
               sx={{ mb: 3 }}
             />

@@ -1,20 +1,25 @@
 import { NavLink, Outlet, useNavigate } from 'react-router-dom'
 import './Layout.css'
+import { isUsersSectionBlocked } from '../utils/auth.js'
 
 const navItems = [
-  { to: '/', label: 'Dashboard', end: true },
-  { to: '/brands', label: 'Brands' },
-  { to: '/models', label: 'Models' },
-  { to: '/generations', label: 'Generations' },
-  { to: '/cars', label: 'Cars' },
-  { to: '/categories', label: 'Categories' },
-  { to: '/manufacturers', label: 'Manufacturers' },
-  { to: '/parts', label: 'Parts' },
-  { to: '/users', label: 'Пользователи' },
+    { to: '/', label: 'Dashboard', end: true },
+    { to: '/users', label: 'Пользователи' },
+    { to: '/categories', label: 'Категории' },
+    { to: '/cars', label: 'Автомобили' },
+    { to: '/brands', label: 'Бренды и модели' },
+    { to: '/generations', label: 'Поколения' },
+    { to: '/manufacturers', label: 'Производители' },
+    { to: '/parts', label: 'Запчасти' },
+    { to: '/orders', label: 'Заказы' },
 ]
 
 export default function Layout() {
   const navigate = useNavigate()
+  const usersBlocked = isUsersSectionBlocked()
+  const visibleNavItems = usersBlocked
+    ? navItems.filter((item) => item.to !== '/users')
+    : navItems
 
   const handleLogout = () => {
     localStorage.removeItem('token')
@@ -28,7 +33,7 @@ export default function Layout() {
           <h2>Aspotus Admin</h2>
         </div>
         <nav className="sidebar-nav">
-          {navItems.map((item) => (
+          {visibleNavItems.map((item) => (
             <NavLink
               key={item.to}
               to={item.to}
